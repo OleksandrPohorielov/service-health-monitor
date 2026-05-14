@@ -1,5 +1,6 @@
 import argparse
 import sys
+import json
 
 from checks.dns_check import check_dns
 from checks.tcp_check import check_tcp_port
@@ -13,18 +14,22 @@ def parse_arguments():
     parser.add_argument("--port", type=int, help="TCP port to check")
     parser.add_argument("--url", help="HTTP or HTTPS URL to check")
     parser.add_argument(
+        "--expected-status",
+        type=int,
+        default=200,
+        help="Expected HTTP status code",
+    )
+    parser.add_argument(
         "--timeout",
         type=float,
         default=5.0,
         help="Request timeout in seconds",
     )
     parser.add_argument(
-        "--expected-status",
-        type=int,
-        default=200,
-        help="Expected HTTP status code",
+        "--json",
+        action="store_true",
+        help="Print results in JSON format",
     )
-
     return parser.parse_args()
 
 
@@ -36,6 +41,24 @@ def print_result(result):
     if result.details:
         for key, value in result.details.items():
             print(f"  - {key}: {value}")
+
+def result_to_dict(result):
+    return {
+        "name": result.name,
+        "success": result.success,
+        "message": result.message,
+        "details": result.details,
+    }
+
+def print_json_report(results):
+    overall_status = "OK" if all(result.success for result in results) else "FAIL"
+
+    report = {
+        "overall_status": overall_status,
+        "checks": [result_to_dict(result) for result in results],
+    }
+
+    print(json.dumps(report, indent=2))
 
 
 def main():
@@ -63,22 +86,25 @@ def main():
         results.append(http_result)
 
     if not results:
-        print("No checks were selected. Use --host, --port, or --url.")
-        return 1
-
-    print("\nService Health Check Report\n")
-
-    for result in results:
-        print_result(result)
+        print("Error: specify at least --host or --url to run a health check.", file=sys.stderr)
+        return 2
 
     all_successful = all(result.success for result in results)
 
-    if all_successful:
-        print("\nOverall result: OK")
-        return 0
+    if args.json:
+        print_json_report(results)
+    else:
+        print("\nService Health Check Report\n")
 
-    print("\nOverall result: FAIL")
-    return 1
+        for result in results:
+            print_result(result)
+
+        if all_successful:
+            print("\nOverall result: OK")
+        else:
+            print("\nOverall result: FAIL")
+
+    return 0 if all_successful else 1
 
 
 if __name__ == "__main__":
