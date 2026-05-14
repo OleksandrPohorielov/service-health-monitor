@@ -1,5 +1,7 @@
-import socket  
+import socket
+
 from utils.result import CheckResult
+
 
 def check_tcp_port(host: str, port: int, timeout: float = 3.0) -> CheckResult:
     try:
@@ -10,7 +12,8 @@ def check_tcp_port(host: str, port: int, timeout: float = 3.0) -> CheckResult:
                 message=f"TCP port {port} is open on {host}",
                 details={"host": host, "port": port},
             )
-    except (socket.timeout, ConnectionRefusedError, OSError) as error:
+
+    except OSError as error:
         return CheckResult(
             name="TCP",
             success=False,

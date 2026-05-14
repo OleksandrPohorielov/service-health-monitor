@@ -11,11 +11,15 @@ def check_http(url: str, expected_status: int = 200, timeout: float = 5.0) -> Ch
         success = response.status_code == expected_status
 
         if success:
-            message = f"HTTP status: {response.status_code}, response time: {response_time_ms} ms"
+            message = (
+                f"HTTP status: {response.status_code}, "
+                f"response time: {response_time_ms} ms"
+            )
         else:
             message = (
                 f"Unexpected HTTP status: {response.status_code}, "
-                f"expected: {expected_status}, response time: {response_time_ms} ms"
+                f"expected: {expected_status}, "
+                f"response time: {response_time_ms} ms"
             )
 
         return CheckResult(
@@ -35,5 +39,8 @@ def check_http(url: str, expected_status: int = 200, timeout: float = 5.0) -> Ch
             name="HTTP",
             success=False,
             message=f"HTTP request failed for {url}",
-            details={"url": url, "error": str(error)},
+            details={
+                "url": url,
+                "error": str(error),
+            },
         )

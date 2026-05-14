@@ -102,12 +102,12 @@ def main():
             args.url,
             expected_text=args.expect_text,
             timeout=args.timeout,
-    )
-    results.append(browser_result)
+        )
+        results.append(browser_result)
 
     if not results:
         print("Error: specify at least --host or --url to run a health check.", file=sys.stderr)
-        return 2
+        return 1
 
     all_successful = all(result.success for result in results)
 

@@ -3,6 +3,7 @@ import socket
 from utils.result import CheckResult
 
 
+
 def check_dns(host: str) -> CheckResult:
     try:
         ip = socket.gethostbyname(host)
