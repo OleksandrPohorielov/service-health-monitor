@@ -2,9 +2,11 @@ import argparse
 import sys
 import json
 
+from checks.browser_check import check_browser
 from checks.dns_check import check_dns
 from checks.tcp_check import check_tcp_port
 from checks.http_check import check_http
+from checks.browser_check import check_browser
 
 
 def parse_arguments():
@@ -29,6 +31,16 @@ def parse_arguments():
         "--json",
         action="store_true",
         help="Print results in JSON format",
+    )
+    parser.add_argument(
+    "--browser-check",
+    action="store_true",
+    help="Run browser-level availability check using Playwright",
+    )
+
+    parser.add_argument(
+        "--expect-text",
+        help="Text expected to be visible on the page during browser check",
     )
     return parser.parse_args()
 
@@ -84,6 +96,14 @@ def main():
             timeout=args.timeout,
         )
         results.append(http_result)
+
+    if args.url and args.browser_check:
+        browser_result = check_browser(
+            args.url,
+            expected_text=args.expect_text,
+            timeout=args.timeout,
+    )
+    results.append(browser_result)
 
     if not results:
         print("Error: specify at least --host or --url to run a health check.", file=sys.stderr)
